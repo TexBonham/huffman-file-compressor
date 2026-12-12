@@ -1,11 +1,12 @@
 // .huf layout, integers big-endian:
 //   0   4  magic "HUF1"
-//   4   1  mode: 0 = byte symbols (1 is reserved for word tokens)
+//   4   1  mode: 0 = byte symbols, 1 = word tokens
 //   5   8  original length in bytes
 //   13  8  number of encoded symbols
 //   21  4  number of table entries n
 //   25  .  n entries in canonical order (code length, then symbol)
 //            mode 0: [symbol u8][length u8]
+//            mode 1: [length u8][token size varint][token bytes]
 //   .   .  payload: codewords MSB-first, last byte zero-padded
 // Only code lengths are stored; the decoder rebuilds the canonical codes from
 // them, so the file is self-contained and needs no separate tree.
@@ -49,6 +50,9 @@
   }
 
   function compress(bytes, mode) {
+    if (mode === MODE_WORD) {
+      return H.compressWords(bytes);
+    }
     return compressBytes(bytes);
   }
 
@@ -60,8 +64,8 @@
       }
     }
     const mode = r.u8();
-    if (mode !== MODE_BYTE) {
-      throw new Error('Unsupported mode ' + mode);
+    if (mode !== MODE_BYTE && mode !== MODE_WORD) {
+      throw new Error('Unknown mode ' + mode);
     }
     const origLen = r.u64();
     const symCount = r.u64();
@@ -69,8 +73,13 @@
     const orderLens = new Array(n);
     const symbols = new Array(n);
     for (let i = 0; i < n; i++) {
-      symbols[i] = r.u8();
-      orderLens[i] = r.u8();
+      if (mode === MODE_BYTE) {
+        symbols[i] = r.u8();
+        orderLens[i] = r.u8();
+      } else {
+        orderLens[i] = r.u8();
+        symbols[i] = r.bytes(r.varint()).slice();
+      }
     }
     if (symCount > 0 && n === 0) {
       throw new Error('File has symbols but an empty code table');
@@ -178,6 +187,16 @@
       unpackSymbols(payload, h.symCount, dec, (i) => {
         out[p] = syms[i];
         p += 1;
+      });
+    }
+    if (h.mode === MODE_WORD) {
+      unpackSymbols(payload, h.symCount, dec, (i) => {
+        const token = h.symbols[i];
+        if (p + token.length > out.length) {
+          throw new Error('Decoded data is longer than the stored length');
+        }
+        out.set(token, p);
+        p += token.length;
       });
     }
     if (p !== h.origLen) {

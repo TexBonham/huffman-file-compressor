@@ -9,7 +9,7 @@ All integers are big-endian.
 | Offset | Size | Field |
 |---:|---|---|
 | 0 | 4 | Signature `HUF1` (`48 55 46 31`) |
-| 4 | 1 | Mode: 0 = byte symbols (1 is reserved for word tokens) |
+| 4 | 1 | Mode: 0 = byte symbols, 1 = word tokens |
 | 5 | 8 | Original file length in bytes |
 | 13 | 8 | Number of encoded symbols |
 | 21 | 4 | Number of table entries, n |
@@ -21,6 +21,7 @@ All integers are big-endian.
 Entries are sorted by code length, shortest first, and within one length by symbol. The decoder reads them in file order and never needs to know how ties were ordered.
 
 - **Mode 0 (bytes):** `[symbol u8][code length u8]`, two bytes per entry.
+- **Mode 1 (words):** `[code length u8][token size varint][token bytes]`. The varint stores 7 bits per byte, low bits first, with the high bit set on every byte but the last. Tokens are raw bytes, so any encoding round-trips.
 
 Code lengths must be 1 to 48.
 
