@@ -118,13 +118,61 @@ This page lets you measure that gap on your own files: the fixed-length baseline
     });
   }
 
+  let worker = null;
+  let seq = 0;
+  const pending = new Map();
+
+  function startWorker() {
+    try {
+      worker = new Worker('js/worker.js');
+    } catch (e) {
+      // Pages opened from file:// may not start workers; the main thread still works.
+      worker = null;
+      return;
+    }
+    worker.onmessage = (e) => {
+      const p = pending.get(e.data.id);
+      if (!p) {
+        return;
+      }
+      pending.delete(e.data.id);
+      if (e.data.ok) {
+        p.resolve(e.data.result);
+      } else {
+        p.reject(new Error(e.data.error));
+      }
+    };
+    worker.onerror = (e) => {
+      if (e && e.preventDefault) {
+        e.preventDefault();
+      }
+      worker = null;
+      for (const [id, p] of pending) {
+        pending.delete(id);
+        runOnMainThread(p.msg).then(p.resolve, p.reject);
+      }
+    };
+  }
+
   function call(msg) {
-    return runOnMainThread(msg);
+    if (!worker) {
+      return runOnMainThread(msg);
+    }
+    return new Promise((resolve, reject) => {
+      seq += 1;
+      const id = seq;
+      pending.set(id, { resolve, reject, msg });
+      // Transfer a copy so the caller keeps its own bytes.
+      const copy = msg.bytes.slice();
+      worker.postMessage(Object.assign({}, msg, { id, bytes: copy }), [copy.buffer]);
+    });
   }
 
   function usingWorker() {
-    return false;
+    return worker !== null;
   }
+
+  startWorker();
 
   // ===== Saving files ========================================================
 

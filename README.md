@@ -27,6 +27,7 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 | `index.html`, `css/style.css` | Page markup and styles | Avery |
 | `js/app.js` | Input, compress, decompress, saving files, results views | Avery |
 | `js/tasks.js` | Requests the page sends to the core | Avery |
+| `js/worker.js` | Runs the core in a Web Worker | Avery |
 | `js/core/heap.js` | Binary min-heap | Tex |
 | `js/core/huffman-tree.js` | Greedy tree building, code lengths, canonical codes | Tex |
 | `js/core/bitio.js` | Byte buffers and bit packing | Jay |
