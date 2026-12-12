@@ -4,5 +4,6 @@
 require('../js/core/heap.js');
 require('../js/core/huffman-tree.js');
 require('../js/core/bitio.js');
+require('../js/core/huf-format.js');
 
 module.exports = globalThis.HuffCore;

@@ -21,6 +21,7 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 | `js/core/heap.js` | Binary min-heap | Tex |
 | `js/core/huffman-tree.js` | Greedy tree building, code lengths, canonical codes | Tex |
 | `js/core/bitio.js` | Byte buffers and bit packing | Jay |
+| `js/core/huf-format.js` | `.huf` format, encoder and decoder | Jay |
 | `tests/` | One test file per module, plus the runner | Each section's owner |
 | `docs/` | Proposal and written documentation | Team |
 
@@ -31,3 +32,7 @@ npm test
 ```
 
 Runs every `tests/*.test.js` file with Node 18 or later. Random inputs come from a seeded generator, so every run checks the same cases.
+
+## The .huf format
+
+A `.huf` file is self-contained: the code is stored in its header as a canonical code-length table, so any decoder that follows [docs/file-format.md](docs/file-format.md) can read it without a separate tree.
