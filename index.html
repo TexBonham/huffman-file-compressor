@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Huffman File Compressor</title>
+<meta name="description" content="Compress and decompress text files with Huffman codes in the browser. COMP 482, Group 4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Huffman File Compressor</h1>
+      <div class="tag"><b>COMP 482</b> · Group 4 · greedy codes, min-heap, canonical tables</div>
+    </div>
+    <p class="privacy">Everything runs in this page. Files you open are never uploaded.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="io" aria-label="Compress and decompress">
+    <div class="panel" id="compressPanel">
+      <div class="panel-head">
+        <h2>Compress</h2>
+        <div class="tabs" role="tablist" aria-label="Input type">
+          <button id="tabFile" role="tab" aria-selected="true" aria-controls="paneFile">File</button>
+          <button id="tabText" role="tab" aria-selected="false" aria-controls="paneText">Paste text</button>
+        </div>
+      </div>
+      <div id="paneFile" role="tabpanel" aria-labelledby="tabFile">
+        <label class="drop" id="dropIn" for="fileIn">
+          <strong>Drop text files here</strong>
+          <p>or <span class="link">choose files</span>. Several at once analyzes each in turn.</p>
+          <input id="fileIn" type="file" multiple hidden>
+        </label>
+      </div>
+      <div id="paneText" role="tabpanel" aria-labelledby="tabText" hidden>
+        <label for="textIn" class="label">Text to compress</label>
+        <textarea id="textIn" placeholder="Type or paste any text, then choose Analyze text."></textarea>
+        <div class="row" style="margin-top:.6rem"><button id="analyzeText" class="primary">Analyze text</button></div>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+
+    <div class="panel" id="decompressPanel">
+      <div class="panel-head">
+        <h2>Decompress</h2>
+        <button id="useLast" class="chip" disabled>Use the last .huf</button>
+      </div>
+      <label class="drop" id="dropHuf" for="hufIn">
+        <strong>Drop a .huf file</strong>
+        <p>The code table travels inside the file, so nothing else is needed. A .zip saved by this page also works.</p>
+        <input id="hufIn" type="file" accept=".huf,.zip,application/octet-stream" hidden>
+      </label>
+      <div id="decOut" hidden>
+        <dl class="kv" id="decInfo"></dl>
+        <pre class="preview" id="decPreview"></pre>
+        <div class="row" style="margin-top:.8rem"><button id="saveDecoded" class="primary">Save original</button></div>
+      </div>
+      <p class="status" id="decStatus" role="status"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="report" aria-live="polite">
+    <div class="report-head">
+      <h2>Results for <span id="repName">—</span></h2>
+      <div class="row" id="badges"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="row saves">
+      <button id="saveChar" class="primary">Save .huf (byte codes)</button>
+      <button id="saveWord">Save .huf (word codes)</button>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Code table</h2>
+        <div class="tabs" role="tablist" aria-label="Code table">
+          <button id="ctByte" role="tab" aria-selected="true">Byte codes</button>
+          <button id="ctWord" role="tab" aria-selected="false">Word codes</button>
+        </div>
+      </div>
+      <div class="scroll" id="codeTable"></div>
+      <p class="note" id="codeNote"></p>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Huffman tree</h2>
+        <span class="panel-note">Left edge 0, right edge 1. Symbols sit only on leaves.</span>
+      </div>
+      <div class="tree-box" id="tree"></div>
+      <p class="note">Rebuilt from the canonical code lengths stored in the file header, exactly as a decoder sees it.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>How the first characters encode</h2>
+      <span class="panel-note">Each codeword ends at a leaf, so the decoder never needs separators.</span>
+    </div>
+    <div class="bitview" id="bitview"></div>
+    <div class="stream" id="stream" aria-label="Encoded bit stream"></div>
+  </section>
+
+  <section class="panel">
+    <details class="spec">
+      <summary>.huf file format</summary>
+      <div class="spec-grid">
+        <p class="lead" style="margin:0">A .huf file is self-contained: the Huffman code is stored inside it as a canonical code-length table, the same idea DEFLATE uses. Any decoder that follows these rules can read it without a separate tree file.</p>
+        <div class="scroll full">
+          <table>
+            <thead><tr><th>Offset</th><th>Size</th><th>Field</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">0</td><td>4 bytes</td><td>Signature <code>HUF1</code></td></tr>
+              <tr><td class="mono">4</td><td>1 byte</td><td>Mode: 0 = byte symbols, 1 = word tokens</td></tr>
+              <tr><td class="mono">5</td><td>8 bytes</td><td>Original file length in bytes (big-endian)</td></tr>
+              <tr><td class="mono">13</td><td>8 bytes</td><td>Number of encoded symbols</td></tr>
+              <tr><td class="mono">21</td><td>4 bytes</td><td>Number of table entries n</td></tr>
+              <tr><td class="mono">25</td><td>varies</td><td>n entries sorted by code length, then symbol. Byte mode: <code>[symbol][length]</code>. Word mode: <code>[length][token size varint][token bytes]</code></td></tr>
+              <tr><td class="mono">…</td><td>varies</td><td>Payload: codewords packed most significant bit first, last byte padded with zeros</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ol>
+          <li>Read the table. Its order is the canonical order, so only the code lengths are needed.</li>
+          <li>Give the first entry the code of all zeros at its length. For each next entry, add 1 to the previous code and shift left by the difference in length.</li>
+          <li>Read payload bits one at a time; when the bits so far match a code, output its symbol and start again. Stop after the stored number of symbols.</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap">Huffman File Compressor · COMP 482 · Group 4: Tex Bonham, Jay Patel, Avery Lopez, Jordan Freedman, Ryan Hadzinsky</footer>
+
+<script src="js/core/heap.js"></script>
+<script src="js/core/huffman-tree.js"></script>
+<script src="js/core/bitio.js"></script>
+<script src="js/core/huf-format.js"></script>
+<script src="js/core/word-mode.js"></script>
+<script src="js/core/analysis.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

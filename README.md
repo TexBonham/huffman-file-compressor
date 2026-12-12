@@ -4,6 +4,12 @@ COMP 482 · Group 4
 
 A browser app that compresses and decompresses text files with Huffman codes. It builds the code greedily with a min-heap, stores it inside each `.huf` file as a canonical code-length table, and compares the result against fixed-length codes, a word-level Huffman code and gzip. The project proposal is in [docs/proposal.pdf](docs/proposal.pdf).
 
+## Use it
+
+1. Drop one or more text files on **Compress**, or paste text. Each file is compressed in byte mode and word mode, and both are decoded again to verify the round trip.
+2. **Save .huf (byte codes)** or **Save .huf (word codes)** writes the compressed file.
+3. Drop a `.huf` file on **Decompress** to get the original back. The page shows the header fields and a SHA-256 of the output.
+
 ## Team
 
 | Member | GitHub | Section |
@@ -18,6 +24,9 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 
 | Path | Contents | Section |
 |---|---|---|
+| `index.html`, `css/style.css` | Page markup and styles | Avery |
+| `js/app.js` | Input, compress, decompress, saving files, results views | Avery |
+| `js/tasks.js` | Requests the page sends to the core | Avery |
 | `js/core/heap.js` | Binary min-heap | Tex |
 | `js/core/huffman-tree.js` | Greedy tree building, code lengths, canonical codes | Tex |
 | `js/core/bitio.js` | Byte buffers and bit packing | Jay |
