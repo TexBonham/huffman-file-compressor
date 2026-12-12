@@ -36,3 +36,7 @@ Runs every `tests/*.test.js` file with Node 18 or later. Random inputs come from
 ## The .huf format
 
 A `.huf` file is self-contained: the code is stored in its header as a canonical code-length table, so any decoder that follows [docs/file-format.md](docs/file-format.md) can read it without a separate tree.
+
+## Correctness
+
+[docs/prefix-property-proof.md](docs/prefix-property-proof.md) proves that Huffman codes are prefix-free and therefore decode uniquely, that the canonical codes stored in a `.huf` file keep that property, and that Huffman's greedy choice gives an optimal prefix code. `tests/prefix.test.js` checks each claim on random code tables.
