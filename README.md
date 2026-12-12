@@ -23,6 +23,7 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 | `js/core/bitio.js` | Byte buffers and bit packing | Jay |
 | `js/core/huf-format.js` | `.huf` format, encoder and decoder | Jay |
 | `js/core/word-mode.js` | Tokenizer and word-level Huffman | Jordan |
+| `js/core/analysis.js` | Entropy, fixed-length baselines, shuffle | Ryan |
 | `tests/` | One test file per module, plus the runner | Each section's owner |
 | `docs/` | Proposal and written documentation | Team |
 
