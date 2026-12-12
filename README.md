@@ -9,6 +9,8 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 1. Drop one or more text files on **Compress**, or paste text. Each file is compressed in byte mode and word mode, and both are decoded again to verify the round trip.
 2. **Save .huf (byte codes)** or **Save .huf (word codes)** writes the compressed file.
 3. Drop a `.huf` file on **Decompress** to get the original back. The page shows the header fields and a SHA-256 of the output.
+4. **Shuffle test** shuffles the file's characters and compresses it again with Huffman and gzip.
+5. Every analyzed file is added to **Corpus results**; **Copy CSV** and **Save CSV** export the table for the report.
 
 ## Team
 
@@ -28,6 +30,7 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 | `js/app.js` | Input, compress, decompress, saving files, results views | Avery |
 | `js/tasks.js` | Requests the page sends to the core | Avery |
 | `js/worker.js` | Runs the core in a Web Worker | Avery |
+| `js/experiments.js` | Sample corpora, gzip baseline, size chart, shuffle test, corpus table | Ryan |
 | `js/core/heap.js` | Binary min-heap | Tex |
 | `js/core/huffman-tree.js` | Greedy tree building, code lengths, canonical codes | Tex |
 | `js/core/bitio.js` | Byte buffers and bit packing | Jay |
@@ -52,3 +55,7 @@ A `.huf` file is self-contained: the code is stored in its header as a canonical
 ## Correctness
 
 [docs/prefix-property-proof.md](docs/prefix-property-proof.md) proves that Huffman codes are prefix-free and therefore decode uniquely, that the canonical codes stored in a `.huf` file keep that property, and that Huffman's greedy choice gives an optimal prefix code. `tests/prefix.test.js` checks each claim on random code tables.
+
+## Experiments
+
+The page compares six sizes for every file: fixed 8-bit, fixed ⌈log₂ k⌉-bit, the order-0 entropy bound, byte-level Huffman, word-level Huffman and gzip -9. Four sample corpora (prose, a server log, CSV data, random bytes) are generated in the page from fixed seeds, and the app's own source is a fifth. The shuffle test permutes a file's characters with a fixed seed: Huffman's size cannot change, so gzip's growth measures how much of its advantage comes from repeated strings.

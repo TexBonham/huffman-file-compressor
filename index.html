@@ -44,6 +44,10 @@
         <textarea id="textIn" placeholder="Type or paste any text, then choose Analyze text."></textarea>
         <div class="row" style="margin-top:.6rem"><button id="analyzeText" class="primary">Analyze text</button></div>
       </div>
+      <div class="samples">
+        <span class="label">Sample corpora (generated in the page)</span>
+        <div class="row" id="sampleRow"></div>
+      </div>
       <p class="status" id="status" role="status"></p>
     </div>
 
@@ -78,6 +82,15 @@
     </div>
   </section>
 
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Size by method</h2>
+      <span class="panel-note">Shorter is better. Bits per character = file size × 8 ÷ original bytes.</span>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="gap-notes" id="gapNotes"></div>
+  </section>
+
   <section class="split">
     <div class="panel">
       <div class="panel-head">
@@ -107,6 +120,28 @@
     </div>
     <div class="bitview" id="bitview"></div>
     <div class="stream" id="stream" aria-label="Encoded bit stream"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Shuffle test</h2>
+      <button id="runShuffle">Run on this file</button>
+    </div>
+    <p class="lead">Shuffling the characters keeps every count the same, so byte-level Huffman should not change. gzip loses its repeated strings, so its growth shows how much of its advantage comes from context.</p>
+    <div id="shuffleOut" style="margin-top:.8rem"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Corpus results</h2>
+      <div class="row">
+        <button id="copyCsv">Copy CSV</button>
+        <button id="saveCsv">Save CSV</button>
+        <button id="clearRows">Clear</button>
+      </div>
+    </div>
+    <p class="lead" style="margin-bottom:.8rem">Every file you analyze is added here. Each cell shows bytes and bits per character; the smallest output in a row is green.</p>
+    <div class="scroll full" id="corpus"></div>
   </section>
 
   <section class="panel">
@@ -148,5 +183,7 @@
 <script src="js/core/analysis.js"></script>
 <script src="js/tasks.js"></script>
 <script src="js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script src="js/experiments.js"></script>
 </body>
 </html>

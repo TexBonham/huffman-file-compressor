@@ -36,6 +36,10 @@
         },
       };
     },
+
+    compress(msg) {
+      return { fileBytes: H.compress(msg.bytes, msg.mode).file.length };
+    },
   };
 
   function run(msg) {
