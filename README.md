@@ -1,0 +1,30 @@
+# Huffman File Compressor
+
+COMP 482 · Group 4
+
+A browser app that compresses and decompresses text files with Huffman codes. It builds the code greedily with a min-heap, stores it inside each `.huf` file as a canonical code-length table, and compares the result against fixed-length codes, a word-level Huffman code and gzip. The project proposal is in [docs/proposal.pdf](docs/proposal.pdf).
+
+## Team
+
+| Member | GitHub | Section |
+|---|---|---|
+| Tex Bonham | [TexBonham](https://github.com/TexBonham) | Min-heap, tree building and canonical codes |
+| Jay Patel | [jaypatel17486](https://github.com/jaypatel17486) | Bit packing, `.huf` file format, decompressor and tests |
+| Avery Lopez | [Obedozah](https://github.com/Obedozah) | Web interface, Web Worker and deployment |
+| Jordan Freedman | [jordan-f-21](https://github.com/jordan-f-21) | Prefix-property proof and word-level Huffman |
+| Ryan Hadzinsky | [ryanhadzinsky](https://github.com/ryanhadzinsky) | Corpora, experiments, gzip comparison and charts |
+
+## Project layout
+
+| Path | Contents | Section |
+|---|---|---|
+| `tests/` | One test file per module, plus the runner | Each section's owner |
+| `docs/` | Proposal and written documentation | Team |
+
+## Tests
+
+```
+npm test
+```
+
+Runs every `tests/*.test.js` file with Node 18 or later. Random inputs come from a seeded generator, so every run checks the same cases.

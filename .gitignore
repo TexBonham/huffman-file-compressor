@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Files produced by using the app
+*.huf
+*.huf.zip
+huffman-results.csv

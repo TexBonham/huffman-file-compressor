@@ -1,0 +1,14 @@
+{
+  "name": "huffman-file-compressor",
+  "version": "1.0.0",
+  "description": "Compress and decompress text files with Huffman codes in the browser. COMP 482, Group 4.",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run.js",
+    "serve": "python3 -m http.server 8000"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
