@@ -4,6 +4,12 @@ COMP 482 · Group 4
 
 A browser app that compresses and decompresses text files with Huffman codes. It builds the code greedily with a min-heap, stores it inside each `.huf` file as a canonical code-length table, and compares the result against fixed-length codes, a word-level Huffman code and gzip. The project proposal is in [docs/proposal.pdf](docs/proposal.pdf).
 
+## Run it
+
+- **GitHub Pages:** in the repository's Settings → Pages, choose *Deploy from a branch*, branch `main`, folder `/ (root)`. The site is static, so nothing else is needed.
+- **Local server:** `npm run serve`, then open http://localhost:8000. This runs compression in a Web Worker and enables the "Source code" sample.
+- **From disk:** open `index.html` directly. Browsers block Web Workers on `file://`, so compression runs on the main thread; everything else works.
+
 ## Use it
 
 1. Drop one or more text files on **Compress**, or paste text. Each file is compressed in byte mode and word mode, and both are decoded again to verify the round trip.
