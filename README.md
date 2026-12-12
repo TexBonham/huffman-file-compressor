@@ -18,6 +18,7 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 
 | Path | Contents | Section |
 |---|---|---|
+| `js/core/heap.js` | Binary min-heap | Tex |
 | `tests/` | One test file per module, plus the runner | Each section's owner |
 | `docs/` | Proposal and written documentation | Team |
 
