@@ -45,6 +45,7 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 | `js/core/analysis.js` | Entropy, fixed-length baselines, shuffle | Ryan |
 | `tests/` | One test file per module, plus the runner | Each section's owner |
 | `docs/` | Proposal and written documentation | Team |
+| `CLAUDE.md` files | Quick-reference tables for the code | Tex |
 
 ## Tests
 
