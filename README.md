@@ -20,6 +20,7 @@ A browser app that compresses and decompresses text files with Huffman codes. It
 |---|---|---|
 | `js/core/heap.js` | Binary min-heap | Tex |
 | `js/core/huffman-tree.js` | Greedy tree building, code lengths, canonical codes | Tex |
+| `js/core/bitio.js` | Byte buffers and bit packing | Jay |
 | `tests/` | One test file per module, plus the runner | Each section's owner |
 | `docs/` | Proposal and written documentation | Team |
 
